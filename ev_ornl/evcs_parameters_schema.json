@@ -1,0 +1,323 @@
+{
+  "description": "EVCS Component Parameters for OEDISI UI\n\nThis is the main Pydantic model that combines all configuration\nsub-models into a single schema for the OEDISI web UI.\n\nUse Case Classification:\n- Type: Distribution Optimal Power Flow (DOPF)\n- Objective: Minimize electricity cost\n- Solver: Particle Swarm Optimization (PSO)\n- Constraints: Voltage limits, SOC targets, charging rate limits\n\nExample Usage:\n    params = EVCSParameters(\n        evcs_bus=[\"48.1\", \"65.1\"],\n        num_evs_per_station=[20, 20],\n        soc_mean=0.4\n    )\n    schema = EVCSParameters.model_json_schema()",
+  "properties": {
+    "evcs_bus": {
+      "default": [
+        "48.1",
+        "65.1",
+        "76.1"
+      ],
+      "description": "List of distribution network bus IDs where EVCS stations are located.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "EVCS Bus IDs",
+      "type": "array",
+      "ui_group": "fleet",
+      "ui_order": 1
+    },
+    "num_evs_per_station": {
+      "default": [
+        15,
+        12,
+        13
+      ],
+      "description": "Number of EVs at each EVCS station. Must match length of evcs_bus.",
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "EVs per Station",
+      "type": "array",
+      "ui_group": "fleet",
+      "ui_order": 2
+    },
+    "evcs_bus_assignment": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional mapping of bus IDs to EV indices. If not provided, auto-generated from evcs_bus and num_evs_per_station. Example: {'48.1': [0,1,2], '65.1': [3,4,5]}",
+      "title": "EVCS Bus Assignment",
+      "ui_group": "fleet",
+      "ui_order": 3,
+      "ui_type": "json_editor"
+    },
+    "max_charging_rate": {
+      "default": 11.0,
+      "description": "Maximum charging power per EV (kW).",
+      "maximum": 350.0,
+      "minimum": 1.0,
+      "title": "Max Charging Rate",
+      "type": "number",
+      "ui_group": "charging",
+      "ui_order": 1,
+      "unit": "kW"
+    },
+    "battery_capacity": {
+      "default": 50.0,
+      "description": "EV battery capacity (kWh).",
+      "maximum": 200.0,
+      "minimum": 10.0,
+      "title": "Battery Capacity",
+      "type": "number",
+      "ui_group": "charging",
+      "ui_order": 2,
+      "unit": "kWh"
+    },
+    "charging_efficiency": {
+      "default": 0.95,
+      "description": "Energy efficiency of charging process (ratio).",
+      "maximum": 1.0,
+      "minimum": 0.5,
+      "title": "Charging Efficiency",
+      "type": "number",
+      "ui_group": "charging",
+      "ui_order": 3
+    },
+    "desired_soc": {
+      "default": 1.0,
+      "description": "Target state of charge when EV departs (ratio).",
+      "maximum": 1.0,
+      "minimum": 0.5,
+      "title": "Target SOC",
+      "type": "number",
+      "ui_group": "charging",
+      "ui_order": 4
+    },
+    "soc_mean": {
+      "default": 0.3,
+      "description": "Mean initial state of charge (ratio).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Initial SOC Mean",
+      "type": "number",
+      "ui_group": "soc_distribution",
+      "ui_order": 1
+    },
+    "soc_std": {
+      "default": 0.2,
+      "description": "Standard deviation of initial SOC distribution.",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Initial SOC Std Dev",
+      "type": "number",
+      "ui_group": "soc_distribution",
+      "ui_order": 2
+    },
+    "soc_lower": {
+      "default": 0.1,
+      "description": "Minimum initial SOC (truncation lower bound).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Initial SOC Lower Bound",
+      "type": "number",
+      "ui_group": "soc_distribution",
+      "ui_order": 3
+    },
+    "soc_upper": {
+      "default": 0.5,
+      "description": "Maximum initial SOC (truncation upper bound).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Initial SOC Upper Bound",
+      "type": "number",
+      "ui_group": "soc_distribution",
+      "ui_order": 4
+    },
+    "arrival_mean": {
+      "default": 9.0,
+      "description": "Mean arrival time (hours from midnight).",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Arrival Mean",
+      "type": "number",
+      "ui_group": "arrival_time",
+      "ui_order": 1,
+      "unit": "hours"
+    },
+    "arrival_std": {
+      "default": 1.225,
+      "description": "Standard deviation of arrival time distribution (hours).",
+      "maximum": 12.0,
+      "minimum": 0.0,
+      "title": "Arrival Std Dev",
+      "type": "number",
+      "ui_group": "arrival_time",
+      "ui_order": 2,
+      "unit": "hours"
+    },
+    "arrival_lower": {
+      "default": 7.0,
+      "description": "Earliest possible arrival time (hours).",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Earliest Arrival",
+      "type": "number",
+      "ui_group": "arrival_time",
+      "ui_order": 3,
+      "unit": "hours"
+    },
+    "arrival_upper": {
+      "default": 11.0,
+      "description": "Latest possible arrival time (hours).",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Latest Arrival",
+      "type": "number",
+      "ui_group": "arrival_time",
+      "ui_order": 4,
+      "unit": "hours"
+    },
+    "departure_shift": {
+      "default": 17.5,
+      "description": "Minimum departure time / shift parameter (hours).",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Departure Shift",
+      "type": "number",
+      "ui_group": "departure_time",
+      "ui_order": 1,
+      "unit": "hours"
+    },
+    "departure_mu": {
+      "default": 0.0,
+      "description": "Lognormal distribution mu parameter.",
+      "title": "Departure Mu",
+      "type": "number",
+      "ui_group": "departure_time",
+      "ui_order": 2
+    },
+    "departure_sigma": {
+      "default": 0.9,
+      "description": "Lognormal distribution sigma parameter.",
+      "maximum": 3.0,
+      "minimum": 0.0,
+      "title": "Departure Sigma",
+      "type": "number",
+      "ui_group": "departure_time",
+      "ui_order": 3
+    },
+    "total_hours": {
+      "default": 24.0,
+      "description": "Total simulation duration (hours).",
+      "maximum": 168.0,
+      "minimum": 1.0,
+      "title": "Simulation Duration",
+      "type": "number",
+      "ui_group": "simulation",
+      "ui_order": 1,
+      "unit": "hours"
+    },
+    "control_interval": {
+      "default": 0.25,
+      "description": "Time step for optimization decisions (hours). 0.25 = 15 min.",
+      "maximum": 1.0,
+      "minimum": 0.0833,
+      "title": "Control Interval",
+      "type": "number",
+      "ui_group": "simulation",
+      "ui_order": 2,
+      "unit": "hours"
+    },
+    "random_seed": {
+      "default": 42,
+      "description": "Seed for random number generation (reproducibility).",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Random Seed",
+      "type": "integer",
+      "ui_group": "simulation",
+      "ui_order": 3
+    },
+    "electricity_price": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional custom electricity price array ($/kWh per time step). If not provided, uses default prices.",
+      "title": "Electricity Price Array",
+      "ui_group": "advanced",
+      "ui_order": 1,
+      "ui_type": "array_editor"
+    }
+  },
+  "title": "EVCSParameters",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/openEDI/usecase_json_schemas/ev-ornl",
+  "x-oedisi": {
+    "usecase": "ev_scheduling",
+    "organization": "ORNL",
+    "category": "distribution_steady_state",
+    "dopf_type": "pso_optimization",
+    "version": "2.0.0"
+  },
+  "x-ui-groups": {
+    "fleet": {
+      "title": "EV Fleet Configuration",
+      "description": "Configure EVCS station locations and fleet size",
+      "order": 1,
+      "icon": "car"
+    },
+    "charging": {
+      "title": "Charging Parameters",
+      "description": "Physical charging characteristics",
+      "order": 2,
+      "icon": "battery-charging"
+    },
+    "soc_distribution": {
+      "title": "Initial SOC Distribution",
+      "description": "Statistical distribution for initial state of charge",
+      "order": 3,
+      "icon": "chart-bar"
+    },
+    "arrival_time": {
+      "title": "Arrival Time Distribution",
+      "description": "When EVs arrive at charging stations",
+      "order": 4,
+      "icon": "clock"
+    },
+    "departure_time": {
+      "title": "Departure Time Distribution",
+      "description": "When EVs leave charging stations",
+      "order": 5,
+      "icon": "clock"
+    },
+    "simulation": {
+      "title": "Simulation Settings",
+      "description": "Time-related simulation parameters",
+      "order": 6,
+      "icon": "settings"
+    },
+    "advanced": {
+      "title": "Advanced Settings",
+      "description": "Optional advanced configuration",
+      "order": 7,
+      "icon": "sliders",
+      "collapsed": true
+    }
+  }
+}
